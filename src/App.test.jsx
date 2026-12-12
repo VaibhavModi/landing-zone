@@ -49,35 +49,38 @@ describe('routes', () => {
     expect(await screen.findByText('Counter-Strike 2')).toBeInTheDocument();
   });
 
-  it('renders the projects gallery and links into captcha hell', async () => {
+  it('renders the projects shelf with the two live pages', async () => {
     renderAt('/projects');
-    expect(await screen.findByRole('heading', { name: /things i built to make you smile/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /secure my website/i })).toHaveAttribute('href', '/projects/captcha-hell');
-    expect(screen.getAllByText(/more experiments loading/i)).toHaveLength(2);
+    expect(await screen.findByRole('heading', { name: /work you can open/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open recruiter/i })).toHaveAttribute('href', '/recruiter');
+    expect(screen.getByRole('link', { name: /open friend/i })).toHaveAttribute('href', '/friend');
+    expect(screen.queryByRole('link', { name: /captcha/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/more experiments loading/i)).not.toBeInTheDocument();
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href'))
       .toBe('https://www.vaibhavmodi.com/projects');
   });
 
-  it('renders the captcha chooser without the punchline', async () => {
+  it('404s the removed captcha hell route', async () => {
     renderAt('/projects/captcha-hell/');
-    expect(await screen.findByRole('heading', { name: /human verification, reimagined with ai/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /verify you're human/i })).toBeInTheDocument();
-    expect(screen.getByText(/a parody project by vaibhav/i)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: /officially a robot/i })).not.toBeInTheDocument();
-    expect(document.title).toMatch(/Captcha Hell/);
+    expect(await screen.findByRole('heading', { name: 'This doorway does not exist.' })).toBeInTheDocument();
+    expect(document.title).not.toMatch(/Captcha Hell/);
   });
 
   it('links projects from the home nav', () => {
     renderAt('/');
-    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
+    const projects = screen.getByRole('link', { name: 'Projects' });
+    expect(projects).toHaveAttribute('href', '/projects');
+    expect(screen.queryByRole('link', { name: /captcha/i })).not.toBeInTheDocument();
   });
 
-  it('does not preload the captcha game from the home loaders', async () => {
+  it('does not keep captcha hell in the client source', () => {
     const source = readFileSync('src/App.jsx', 'utf8');
     const loaders = source.match(/const routeLoaders = \{[\s\S]*?\};/);
     expect(loaders?.[0]).not.toMatch(/captcha|ProjectsPage/);
+    expect(source).not.toMatch(/captcha/i);
     const projects = readFileSync('src/projects/ProjectsPage.jsx', 'utf8');
-    expect(projects).not.toMatch(/captcha-hell\/game|scoreCircle|selectCannedExcuse/);
+    expect(projects).not.toMatch(/captcha/i);
+    expect(readFileSync('src/App.css', 'utf8')).not.toMatch(/\.lens-/);
   });
 
   it('404s unknown project paths', async () => {
