@@ -22,11 +22,7 @@ const routeMeta = {
   },
   projects: {
     title: 'Vaibhav Modi · Projects',
-    description: 'Small, playful projects by Vaibhav Modi, free to try.',
-  },
-  'captcha-hell': {
-    title: 'Captcha Hell · Vaibhav Modi',
-    description: 'Human verification, reimagined with AI. An experiment by Vaibhav Modi.',
+    description: 'The work and the games on Vaibhav Modi\'s site.',
   },
   'not-found': {
     title: 'Vaibhav Modi · Page not found',
@@ -77,6 +73,10 @@ function Portrait({ alt, className, priority = false, variant = 'hero' }) {
           sizes={HEADER_SIZES}
           type="image/webp"
         />
+        {/*
+          Palette (8-bit) PNG fallback. Slight banding is expected.
+          Only browsers without AVIF or WebP support download it.
+        */}
         <img
           src="/images/profile-portrait-header-128-v2.png"
           srcSet="/images/profile-portrait-header-64-v2.png 64w, /images/profile-portrait-header-128-v2.png 128w"
@@ -115,12 +115,10 @@ function Portrait({ alt, className, priority = false, variant = 'hero' }) {
 const loadRecruiterPage = () => import('./gateways/RecruiterPage.jsx');
 const loadFriendPage = () => import('./gateways/FriendPage.jsx');
 const loadProjectsPage = () => import('./projects/ProjectsPage.jsx');
-const loadCaptchaHellPage = () => import('./projects/captcha-hell/CaptchaHellPage.jsx');
 
 const RecruiterPage = lazy(loadRecruiterPage);
 const FriendPage = lazy(loadFriendPage);
 const ProjectsPage = lazy(loadProjectsPage);
-const CaptchaHellPage = lazy(loadCaptchaHellPage);
 
 const gateways = {
   recruiter: {
@@ -145,8 +143,7 @@ const routeComponents = {
   recruiter: RecruiterPage,
   friend: FriendPage,
 };
-// Home preloads the two gateway pages only. The captcha game stays out of
-// this list so its chunk is fetched only on /projects/captcha-hell.
+// Home preloads the two gateway pages only.
 const routeLoaders = {
   recruiter: loadRecruiterPage,
   friend: loadFriendPage,
@@ -157,7 +154,6 @@ const VIEW_PATH = {
   recruiter: '/recruiter',
   friend: '/friend',
   projects: '/projects',
-  'captcha-hell': '/projects/captcha-hell',
 };
 
 const PATH_VIEW = Object.fromEntries(
@@ -176,7 +172,6 @@ function viewFromPath(pathname) {
 }
 
 function navIsCurrent(view, activeView) {
-  if (view === 'projects') return activeView === 'projects' || activeView === 'captcha-hell';
   return view === activeView;
 }
 
@@ -528,13 +523,11 @@ function App() {
         ) : currentView === 'not-found' ? (
           <NotFoundFrame goHome={goHome} />
         ) : currentView === 'projects' ? (
-          <Suspense fallback={<RouteFallback label="Projects" />}>
-            <ProjectsPage openView={openView} />
-          </Suspense>
-        ) : currentView === 'captcha-hell' ? (
-          <Suspense fallback={<RouteFallback label="Captcha Hell" />}>
-            <CaptchaHellPage openView={openView} />
-          </Suspense>
+          <div className="feature-slot">
+            <Suspense fallback={<RouteFallback label="Projects" />}>
+              <ProjectsPage openView={openView} />
+            </Suspense>
+          </div>
         ) : (
           <RouteFrame key={currentView} view={currentView} goHome={goHome} />
         )}

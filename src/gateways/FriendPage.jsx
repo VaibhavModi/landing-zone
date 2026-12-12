@@ -64,7 +64,10 @@ function GameCard({ game }) {
         className="steam-showcase-card__art"
         src={buildGameHeaderImage(game.appid)}
         alt=""
+        width="460"
+        height="215"
         loading="lazy"
+        decoding="async"
         onError={(event) => {
           event.currentTarget.classList.add('is-broken');
         }}
@@ -138,8 +141,8 @@ export default function FriendPage() {
           <p className="steam-card__message-title">The game showcase could not load.</p>
           <p className="steam-card__message-body">
             {loadError.includes('404')
-              ? 'The backend is missing a valid Steam profile configuration.'
-              : 'Check the Vercel Steam env vars and the allowlist, then try again.'}
+              ? 'The game list is not available right now.'
+              : 'Try again in a moment.'}
           </p>
         </section>
       )}
